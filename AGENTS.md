@@ -9,3 +9,5 @@
 - Protect secrets and data, validate external input, preserve security boundaries and unrelated user files.
 - Keep changes organized; update documentation and changelogs. Never force-push, rewrite history or publish releases without authorization.
 - Report features, changed files, fixes, test/build results, limitations and run instructions.
+
+- Bundle implementation work before reporting; avoid unnecessary intermediate discussion. Report only completed work, test results and blockers.

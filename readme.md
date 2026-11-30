@@ -1,27 +1,17 @@
 # Project Infinity Studio
 
-Create without limits. An experimental modular desktop workspace for building applications, games, websites, virtual computers, AI projects and code.
+## v0.2 — Workspace and studio tools
 
-## v0.1.0 — Foundation
-- Dark desktop shell with six studio categories.
-- Create, rename, delete, search and edit projects.
-- Local project persistence, JSON backup export and import.
-- Starter text for each category and a shared plain-text editor.
-- Isolated Electron renderer; no execution of project code.
+Install Node.js and npm, then run `npm install`, `npm run check`, `npm test`, `npm start`.
 
-The six studios are project categories today, not complete game engines, compilers or AI tools.
+- Create and manage projects across six categories, multiple files, tabs, find/replace, syntax coloring, line numbers and local autosave. Ctrl+S saves, Ctrl+F finds, Ctrl+N creates. JSON backups from v0.1 migrate on import. Back up important work before upgrading.
+- App/Web: edit an HTML file, insert basic HTML components, and preview static HTML in an isolated frame; scripts, forms and remote assets are blocked. Download individual source files.
+- Game: edit game.json (width, height, speed, player, target and background hex colors); play the collection game with arrows or WASD. This is one configurable game mechanic, not a general game engine.
+- Computer: run a 32-bit accumulator machine with 256 memory cells. Instructions: SET, ADD, SUB, MUL, STORE, LOAD, JMP, JZ, PRINT, HALT. Labels end with a colon; semicolon begins a comment. Runs are bounded at 10,000 instructions.
+- AI: install and start Ollama locally, pull a model, enter its name and a prompt, then click Ask local AI. The editor supplies the system prompt. Requests go only to 127.0.0.1:11434; no cloud keys are required.
+- Templates: export any project as a declarative JSON manifest or import a manifest with schema 1, name, type, and files (path/text). No executable plugins are loaded.
 
-## Start
-Install Node.js and npm, then open a terminal in this repository:
+## Limitations
+Browser storage has a quota; export backups regularly. The editor does not run arbitrary JavaScript. Syntax highlighting is lightweight rather than language-complete. The visual builder, game mechanic, virtual CPU and template SDK are foundational implementations, not full production engines. No marketplace server, installer or signed release is included.
 
-```sh
-npm install
-npm run check
-npm test
-npm start
-```
-
-Project data is stored locally in the application's browser storage. Export important projects as JSON backups. If storage is unavailable or corrupt, the app reports the problem instead of overwriting existing data.
-
-## Development
-See [AGENTS.md](AGENTS.md) for the development agreement and [ROADMAP.md](ROADMAP.md) for planned milestones. Contributions are welcome through issues and pull requests.
+See AGENTS.md and ROADMAP.md. Contributions via GitHub issues and pull requests are welcome.
