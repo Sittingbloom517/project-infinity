@@ -28,6 +28,7 @@ ipcMain.handle('infinity:write-workspace',(event,raw)=>{assertSender(event);retu
 ipcMain.handle('infinity:preview',(event,data)=>{assertSender(event);return previews.create(data,randomUUID());});
 ipcMain.handle('infinity:release-preview',(event,url)=>{assertSender(event);if(typeof url==='string')previews.release(url);});
 
+ipcMain.handle('infinity:desktop-export',async(event,data)=>{assertSender(event);const names=['runtime.js','src/core.js','src/workspace.js'];const sources=Object.fromEntries(await Promise.all(names.map(async name=>[name,await fs.readFile(path.join(__dirname,name),'utf8')])));return require('./desktop-export')(core,data,sources,require('./package.json').devDependencies.electron);});
 ipcMain.handle('infinity:run-project',async(event,data)=>{
  assertSender(event);
  const owner=event.sender;

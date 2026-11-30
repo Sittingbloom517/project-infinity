@@ -39,3 +39,5 @@ App, Web and Code Studio can run a project in a separate sandboxed window with a
 AI Conversation Studio streams responses from Ollama and offers cancellation and temperature settings. The CPU debugger can run to a source-line breakpoint. Plugin manifests support version 2 with up to 20 reviewed actions, applied together or not saved if any fails. No native arbitrary plugin privileges are provided.
 
 Scene Editor can export a standalone playable 2D or 3D browser game ZIP. Extract it and open index.html; the game includes its own runtime, keyboard and touch controls, pause/restart and coin objectives. No external dependencies are required.
+
+App and Web Studio also export a standalone desktop application source ZIP. Extract, run npm install and npm start, then npm run package:portable to generate an unsigned executable folder. Exported applications run in their own sandbox without Node integration, network access, or native permissions.
