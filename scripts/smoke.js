@@ -68,7 +68,7 @@ async function run(win){
  }
  await make('CPU smoke','computer');await click('CPU debugger');await click('Run');
  await wait("document.querySelector('#toolOutput pre')?.textContent.includes('Output: 12')");
- await make('Game smoke','game');await click('Scene editor / isometric');await wait("!!document.querySelector('#toolOutput canvas')");await click('Add object');await click('Perspective 3D view');await click('Orbit right');await click('Play 3D (Space to jump)');await click('Stop');await click('Save scene');await wait("document.querySelector('#content').value.includes('objects')");
+ await make('Game smoke','game');await click('Scene editor / isometric');await wait("!!document.querySelector('#toolOutput canvas')");await click('Add object');await click('Perspective 3D view');await click('Orbit right');await click('Play 3D (Space to jump)');await click('Stop scene');await click('Save scene');await wait("document.querySelector('#content').value.includes('objects')");
  await make('AI smoke','ai');await click('Conversation studio');await wait("!!document.querySelector('#toolOutput textarea')");await click('Save conversation');await wait("document.querySelector('#content').value==='[]'");
  await click('Template library');await click('JavaScript utilities · Code Studio');await wait("document.querySelector('#heading').textContent==='JavaScript utilities'");await click('Code tools');await click('Go to line');assert.equal(await js("document.querySelector('#content').selectionStart"),0);
 }
