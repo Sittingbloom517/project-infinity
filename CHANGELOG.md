@@ -5,7 +5,7 @@
 - Flush pending drafts before navigation, avoid synchronous confirm dialogs, and clarify blocked window closes.
 - Reject Windows reserved file names with whitespace before extensions; avoid oversized backup duplication and limit project count.
 - Explicitly disable additional Electron privileges and restrict downloads to app-created blobs.
-- Add dependency audit and weekly Dependabot configuration; extend regression coverage.
+- Add dependency audit and weekly Dependabot configuration; extend regression coverage. Configure the Linux Chromium sandbox before GUI tests and inspect sandboxed preview DOM through DevTools instead of injecting page JavaScript.
 
 ## 0.4.0
 - Replace browser-only persistence with validated, serialized atomic disk writes and non-destructive legacy migration.

@@ -29,4 +29,10 @@ jobs:
       - if: runner.os == 'Windows'
         run: npm run test:smoke
       - if: runner.os == 'Linux'
+        name: Install Electron and configure Chromium sandbox
+        run: |
+          npx --no-install install-electron
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:smoke

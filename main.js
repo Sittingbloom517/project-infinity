@@ -32,6 +32,11 @@ function openWindow() {
     backgroundColor: '#11131d', title: 'Infinity Studio',
     webPreferences: { nodeIntegration: false, nodeIntegrationInSubFrames: false, nodeIntegrationInWorker: false, webviewTag: false, webSecurity: true, allowRunningInsecureContent: false, contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js') }
   });
+  if(smoke){
+    win.webContents.on('console-message',(_event,level,message)=>console.log('Renderer console:',typeof level==='object'?level.message:message));
+    win.webContents.on('did-fail-load',(_event,code,description,url,isMainFrame)=>console.error('Load failed:',code,description,url,isMainFrame));
+    win.webContents.on('did-frame-navigate',(_event,url)=>console.log('Frame navigated:',url));
+  }
   win.webContents.on('will-attach-webview',event=>event.preventDefault());
   win.webContents.on('render-process-gone',(_event,details)=>{console.error('Renderer stopped:',details.reason);if(smoke)app.exit(1);else dialog.showErrorBox('Infinity renderer stopped','Restart Infinity to reopen your saved workspace.');});
   win.webContents.on('will-prevent-unload',()=>{if(!win.isDestroyed())win.webContents.send('infinity:close-blocked');});
@@ -61,7 +66,7 @@ ipcMain.handle('infinity:generate', async (event, data) => {
 app.whenReady().then(() => {
   if(!lock)return;
   store=createStore(fs,path,core,randomUUID,path.join(app.getPath('userData'),'infinity-data'));
-  protocol.handle('infinity-preview',request=>{const html=previews.get(request.url);return new Response(html??'Preview expired',{status:html===undefined?404:200,headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':previews.policy,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});});
+  protocol.handle('infinity-preview',request=>{const html=previews.get(request.url);if(smoke)console.log('Preview protocol:',request.url,html===undefined?'missing':'found');return new Response(html??'Preview expired',{status:html===undefined?404:200,headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':previews.policy,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});});
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
   session.defaultSession.setPermissionCheckHandler(()=>false);
   session.defaultSession.setDevicePermissionHandler(()=>false);

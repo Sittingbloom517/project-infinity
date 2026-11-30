@@ -30,3 +30,5 @@ Research informed original implementation; no third-party source code copied. Th
 - Electron community: https://www.electronjs.org/community — public community resources consulted; private Discord messages were not accessible.
 - YouTube: https://www.youtube.com/watch?v=iXDkQPcYnso — public description only; full transcript not accessible.
 - CodeProject: search attempted; no relevant reliable result was retrieved. No findings attributed to it.
+
+- Actual GitHub Actions run 46447488847: Windows and Linux unit tests and audit passed; Linux smoke failed on Chromium SUID sandbox setup; Windows preview DOM assertion failed. https://www.electronjs.org/docs/latest/tutorial/installation explains lazy binary download. Configure the sandbox in CI rather than disabling it. Use Chromium DevTools DOM inspection for sandboxed frames; a failed assertion remains a failure, not a skipped test.
