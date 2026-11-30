@@ -25,8 +25,8 @@ If saving fails, download the current file, retry saving or explicitly discard u
 The Previous workspace backup button exports the last valid snapshot, stored separately as workspace.previous.json. It never silently overwrites the active workspace. For manual recovery, exit Infinity and keep a copy of both files first. Directory sync is attempted on non-Windows platforms; Windows retries transient rename failures. This is not a guarantee against hardware failure. The CI audit checks known high-severity dependency issues.
 
 ## New studio tools
-- App/Web: Visual layout designer supports drag-and-drop ordering and generates layout.json and infinity-layout.html without replacing your existing HTML. Use the existing static preview for the generated file.
-- Game: Scene editor supports editable objects, walls, collection, and isometric and perspective 3D views with orbit, tilt and zoom. Gameplay and collision remain 2D; this is not a full 3D physics engine.
+- App/Web: Visual layout designer supports drag-and-drop ordering and generates layout.json, infinity-layout.html and infinity-layout.js without replacing your existing HTML. Use Test interactive layout for button actions in the designer, or export the generated HTML and JS to a browser. The existing generic preview intentionally stays static.
+- Game: Scene editor supports editable objects, walls, collection, and isometric and perspective 3D views with orbit, tilt and zoom. 2D mode retains its original collision; optional 3D mode adds height, gravity, jump and solid cube collision. This remains a primitive-based engine, not a general-purpose 3D engine.
 - Computer: CPU debugger supports single stepping, stack, DIV/MOD/JNZ and memory display, with a 10,000-instruction bound.
 - AI: Conversation studio discovers Ollama models and sends local multi-turn chat. Save conversation writes conversation.json into the project. Set OLLAMA_NO_CLOUD=1 on the server for local-only operation.
 - Code: line navigation, whitespace trimming and JSON formatting.
