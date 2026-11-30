@@ -8,7 +8,7 @@ function openWindow() {
   });
   win.webContents.setWindowOpenHandler(() => ({action:'deny'}));
   win.webContents.on('will-navigate', e => e.preventDefault());
-  win.webContents.on('will-frame-navigate', (event, details) => {const url=typeof details==='string'?details:details?.url;if(!url?.startsWith('blob:'))event.preventDefault();});
+  win.webContents.on('will-frame-navigate', (event, legacyUrl) => {const url=event.url??legacyUrl;if(event.isMainFrame||typeof url!=='string'||!url.startsWith('blob:'))event.preventDefault();});
   win.loadFile(path.join(__dirname, 'src', 'index.html')).catch(console.error);
 }
 let generating=false;
