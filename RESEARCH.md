@@ -11,3 +11,5 @@
 - Node filesystem: https://nodejs.org/api/fs.html — await writes, flush before replacement.
 
 Research informed original implementation; no third-party source code copied. These are engineering references, not reports about Infinity itself.
+
+- Ollama cloud policy and API metadata: https://github.com/ollama/ollama/blob/main/docs/faq.mdx and https://github.com/ollama/ollama/blob/main/api/types.go — a localhost server can proxy remote models; reject remote metadata and recommend server-side no-cloud mode.

@@ -7,6 +7,7 @@ const createStore=require('./storage');
 const core=require('./src/workspace');
 const smoke=process.argv.includes('--infinity-smoke');
 if(smoke){
+  setTimeout(()=>{console.error('Smoke test timed out');app.exit(1);},60000).unref();
   const temp=require('node:fs').mkdtempSync(path.join(require('node:os').tmpdir(),'infinity-smoke-'));
   app.setPath('userData',temp);
 }
@@ -44,6 +45,11 @@ ipcMain.handle('infinity:generate', async (event, data) => {
   if(!data || typeof data.model!=='string' || !/^[a-zA-Z0-9_./:-]{1,120}$/.test(data.model) || typeof data.prompt!=='string' || !data.prompt.trim() || data.prompt.length>16000 || typeof data.system!=='string' || data.system.length>16000) throw Error('Invalid model or prompt.');
   generating=true;
   try {
+    if(/(?:[-:]cloud)(?:$|[:/])/i.test(data.model))throw Error('Cloud models are not supported. Choose a locally installed model.');
+    const info=await fetch('http://127.0.0.1:11434/api/show',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:data.model}),redirect:'error',signal:AbortSignal.timeout(15000)});
+    if(!info.ok)throw Error('Ollama model lookup failed (HTTP '+info.status+'). Install the local model first.');
+    const modelInfo=await info.json();
+    if(modelInfo.remote_host||modelInfo.remote_model||/^\s*FROM\s+https?:/im.test(modelInfo.modelfile??''))throw Error('Remote models are not supported.');
     const response=await fetch('http://127.0.0.1:11434/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:data.model,prompt:data.prompt,system:data.system,stream:false,options:{num_predict:1024}}),redirect:'error',signal:AbortSignal.timeout(120000)});
     if(!response.ok) throw Error('Ollama HTTP '+response.status);
     const result=await response.json();if(typeof result.response!=='string'||result.response.length>1000000)throw Error('Invalid Ollama response.');
@@ -59,5 +65,5 @@ app.whenReady().then(() => {
   session.defaultSession.webRequest.onBeforeRequest((details,callback)=>{const blocked=/^(https?|wss?|ftp):/i.test(details.url);callback({cancel:blocked});});
   openWindow();
   app.on('activate',()=>{ if(BrowserWindow.getAllWindows().length===0)openWindow(); });
-});
+}).catch(error=>{console.error(error);if(!smoke)dialog.showErrorBox('Infinity initialization failed',error.message);app.exit(1);});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit();});

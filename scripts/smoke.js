@@ -28,7 +28,7 @@ async function run(win){
  }
  assert.ok(verified,'Preview frame loaded');
  const loaded=JSON.parse(await js("window.infinityAI.readWorkspace()"));assert.equal(loaded[0].files.find(f=>f.path==='style.css').text,'h1 {color:red}');
- await wc.reload();
+ const reloaded=new Promise(resolve=>wc.once('did-finish-load',resolve));wc.reload();await reloaded;
  await wait("document.body.dataset.ready==='true' && document.querySelector('#projects button')?.textContent.includes('Smoke project')");
  await js("document.querySelector('#projects button').click()");
  await wait("document.querySelector('#content').value==='<h1>Smoke preview</h1>'");
