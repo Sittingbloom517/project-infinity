@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.5.0
+- Add a read-only public GitHub template marketplace with bounded downloads, strict validation and explicit installation.
 - Add visual component designer and generated HTML, editable collection scenes with wall collision and isometric projection, stepwise CPU debugger with stack and new instructions, Ollama model discovery and multi-turn chat, editor tools, reviewed declarative plugins and offline template library.
 - Add interactive count/toggle buttons and generated app runtime, plus optional 3D gravity/jump and cube collision.
 - Add software-rendered perspective 3D cubes with orbit, tilt, zoom, depth sorting and near-plane clipping, plus visual layout drag-and-drop ordering.

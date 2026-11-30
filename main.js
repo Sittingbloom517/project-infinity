@@ -47,6 +47,7 @@ function openWindow() {
 }
 const localAI=require('./local-ai');
 let generating=false;
+ipcMain.handle('infinity:catalog',event=>{assertSender(event);return require('./marketplace').fetchCatalog(fetch);});
 ipcMain.handle('infinity:models',event=>{assertSender(event);return localAI.models(fetch);});
 ipcMain.handle('infinity:chat',async(event,data)=>{assertSender(event);if(generating)throw Error('An AI request is already running.');generating=true;try{return await localAI.chat(fetch,data);}finally{generating=false;}});
 ipcMain.handle('infinity:generate', async (event, data) => {

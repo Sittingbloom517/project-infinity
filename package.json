@@ -7,7 +7,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "check": "node --check main.js && node --check preload.js && node --check src/core.js && node --check src/workspace.js && node --check src/engines.js && node --check src/renderer.js && node --check src/zip.js && node --check preview.js && node --check storage.js && node --check scripts/smoke.js && node --check src/studio-models.js && node --check src/studio-ui.js && node --check local-ai.js && node --check scripts/package.js && node --check src/geometry3d.js",
+    "check": "node --check main.js && node --check preload.js && node --check src/core.js && node --check src/workspace.js && node --check src/engines.js && node --check src/renderer.js && node --check src/zip.js && node --check preview.js && node --check storage.js && node --check scripts/smoke.js && node --check src/studio-models.js && node --check src/studio-ui.js && node --check local-ai.js && node --check scripts/package.js && node --check src/geometry3d.js && node --check marketplace.js",
     "test:smoke": "electron . --infinity-smoke",
     "package:portable": "node scripts/package.js"
   },
