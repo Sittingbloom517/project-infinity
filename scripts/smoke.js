@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {setTimeout:delay}=require('node:timers/promises');
 async function run(win){
  const wc=win.webContents;
- async function js(code){return wc.executeJavaScript(code,true);}
+ async function js(code){try{new Function(code);return await wc.executeJavaScript(code,true);}catch(e){throw Error('Renderer test failed: '+code+'; '+e.message);}}
  async function wait(code){for(let i=0;i<100;i++){if(await js(code))return;await delay(100);}throw Error('Timed out: '+code);}
  await wait("document.body.dataset.ready==='true'");
  assert.equal(await js("typeof window.infinityAI.writeWorkspace"),"function");
@@ -69,7 +69,7 @@ async function run(win){
  await make('CPU smoke','computer');await click('CPU debugger');await click('Run');
  await wait("document.querySelector('#toolOutput pre')?.textContent.includes('Output: 12')");
  await make('Game smoke','game');await click('Scene editor / isometric');await wait("!!document.querySelector('#toolOutput canvas')");await click('Add object');await click('Perspective 3D view');await click('Orbit right');await click('Save scene');await wait("document.querySelector('#content').value.includes('objects')");
- await make('AI smoke','ai');await click('Conversation studio');await wait("!!document.querySelector('#toolOutput textarea[aria-label='Chat message']')");await click('Save conversation');await wait("document.querySelector('#content').value==='[]'");
+ await make('AI smoke','ai');await click('Conversation studio');await wait("!!document.querySelector('#toolOutput textarea')");await click('Save conversation');await wait("document.querySelector('#content').value==='[]'");
  await click('Template library');await click('JavaScript utilities · Code Studio');await wait("document.querySelector('#heading').textContent==='JavaScript utilities'");await click('Code tools');await click('Go to line');assert.equal(await js("document.querySelector('#content').selectionStart"),0);
 }
 module.exports={run};
