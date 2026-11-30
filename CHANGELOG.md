@@ -2,7 +2,7 @@
 
 ## 0.5.0
 - Add visual component designer and generated HTML, editable collection scenes with wall collision and isometric projection, stepwise CPU debugger with stack and new instructions, Ollama model discovery and multi-turn chat, editor tools, reviewed declarative plugins and offline template library.
-- Add portable Windows/Linux packaging command and new model/API tests.
+- Add portable Windows/Linux packaging command and new model/API tests; expand desktop smoke coverage across all six studios.
 
 ## 0.4.1
 - Preserve a previous valid workspace snapshot and sync file/directory writes; retry transient Windows rename errors without deleting the original.

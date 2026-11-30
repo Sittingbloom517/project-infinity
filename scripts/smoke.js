@@ -51,5 +51,25 @@ async function run(win){
  await wait("document.body.dataset.ready==='true' && document.querySelector('#projects button')?.textContent.includes('Smoke project')");
  await js("document.querySelector('#projects button').click()");
  await wait("document.querySelector('#content').value==='<h1>Smoke preview</h1>'");
+ async function click(label){await js("[...document.querySelectorAll('button')].find(x=>x.textContent==="+JSON.stringify(label)+").click()");}
+ await click('Visual layout designer');
+ await wait("!!document.querySelector('#toolOutput .studio-panel')");
+ await click('Add component');
+ await click('Save layout & generated HTML');
+ await wait("!![...document.querySelectorAll('#tabs button')].find(x=>x.textContent==='infinity-layout.html')");
+ assert.match(await js("document.querySelector('#content').value"),/Hello Infinity/);
+ await click('Declarative plugins');
+ await click('Review plugin');
+ await click('Apply reviewed action');
+ await wait("document.querySelector('#content').value.includes('// note')");
+ async function make(name,type){
+  await js("document.querySelector('#new').click();document.querySelector('#name').value="+JSON.stringify(name)+";document.querySelector('#type').value="+JSON.stringify(type)+";document.querySelector('#createForm').requestSubmit()");
+  await wait("document.querySelector('#heading').textContent==="+JSON.stringify(name));
+ }
+ await make('CPU smoke','computer');await click('CPU debugger');await click('Run');
+ await wait("document.querySelector('#toolOutput pre')?.textContent.includes('Output: 12')");
+ await make('Game smoke','game');await click('Scene editor / isometric');await wait("!!document.querySelector('#toolOutput canvas')");await click('Add object');await click('Save scene');await wait("document.querySelector('#content').value.includes('objects')");
+ await make('AI smoke','ai');await click('Conversation studio');await wait("!!document.querySelector('#toolOutput textarea[aria-label='Chat message']')");await click('Save conversation');await wait("document.querySelector('#content').value==='[]'");
+ await click('Template library');await click('JavaScript utilities · Code Studio');await wait("document.querySelector('#heading').textContent==='JavaScript utilities'");await click('Code tools');await click('Go to line');assert.equal(await js("document.querySelector('#content').selectionStart"),0);
 }
 module.exports={run};
