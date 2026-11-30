@@ -36,3 +36,21 @@ jobs:
           sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
       - if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:smoke
+      - name: Build portable application
+        run: npm run package:portable
+      - if: runner.os == 'Windows'
+        name: Verify Windows package and installer syntax
+        shell: pwsh
+        run: |
+          $folder = Get-ChildItem dist -Directory | Select-Object -First 1
+          if (-not (Test-Path (Join-Path $folder.FullName 'Infinity.exe'))) { throw 'Missing executable' }
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $folder.FullName 'Install.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { throw ($errors | Out-String) }
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Infinity-Windows-portable
+          path: dist/
+          retention-days: 7
