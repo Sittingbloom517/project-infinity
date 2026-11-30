@@ -77,7 +77,9 @@ function openWindow() {
   win.loadFile(path.join(__dirname, 'src', 'index.html')).then(()=>{if(smoke)require('./scripts/smoke').run(win).then(()=>{console.log('Electron smoke passed');app.exit(0);},error=>{console.error(error);app.exit(1);});}).catch(error=>{console.error(error);if(smoke)app.exit(1);else dialog.showErrorBox('Infinity could not start',error.message);});
 }
 const localAI=require('./local-ai');
-let generating=false;
+let generating=false,activeChat=null;
+ipcMain.handle('infinity:stream-chat',async(event,data)=>{assertSender(event);if(generating)throw Error('An AI request is already running.');if(!data||typeof data.requestId!=='string'||!/^[a-f0-9-]{36}$/.test(data.requestId))throw Error('Invalid request ID');const owner=event.sender,controller=new AbortController();activeChat={owner:owner.id,controller};generating=true;const stop=()=>controller.abort();owner.once('destroyed',stop);try{return await localAI.stream(fetch,data,token=>{if(!owner.isDestroyed())owner.send('infinity:chat-token',{requestId:data.requestId,token});},controller.signal);}finally{owner.removeListener('destroyed',stop);activeChat=null;generating=false;}});
+ipcMain.handle('infinity:cancel-chat',event=>{assertSender(event);if(activeChat?.owner===event.sender.id)activeChat.controller.abort();});
 ipcMain.handle('infinity:catalog',event=>{assertSender(event);return require('./marketplace').fetchCatalog(fetch);});
 ipcMain.handle('infinity:models',event=>{assertSender(event);return localAI.models(fetch);});
 ipcMain.handle('infinity:chat',async(event,data)=>{assertSender(event);if(generating)throw Error('An AI request is already running.');generating=true;try{return await localAI.chat(fetch,data);}finally{generating=false;}});

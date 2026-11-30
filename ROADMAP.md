@@ -8,13 +8,13 @@
 
 - 0.5: visual component editing, scene editor with collision/isometric and perspective 3D views, primitive 3D physics, CPU debugger, local chat history files, reviewed declarative plugin actions, offline template library and read-only GitHub marketplace, portable build command and user-local Windows installer script.
 
-- 0.6: isolated multi-file web/JavaScript runtime with a separate sandboxed window.
+- 0.6: isolated multi-file web/JavaScript runtime with a separate sandboxed window, streaming AI chat, source-line breakpoints, multi-action declarative plugins.
 
 ## Remaining
 - Full visual layout designer and desktop application export.
 - General-purpose game engine and scene editor.
 - Advanced bundling, assets and debugging.
-- Richer virtual hardware, devices, and breakpoints.
-- AI streaming, additional local providers and richer conversation management.
+- Richer virtual hardware and devices.
+- Additional local providers and richer conversation management.
 - Executable plugin isolation and full marketplace submission/moderation service.
 - Signed installer, comprehensive UI testing and stable release.
