@@ -55,8 +55,7 @@ async function run(win){
  await click('Run isolated project');
  await wait("document.querySelector('#status').textContent==='Project running in isolated window.'");
  const running=require('electron').BrowserWindow.getAllWindows().find(w=>w.id!==win.id);
- assert.ok(running);assert.equal(await running.webContents.executeJavaScript("document.querySelector('h1')?.textContent"),'Smoke preview');
- assert.equal(await running.webContents.executeJavaScript("typeof window.require"),'undefined');
+ assert.ok(running);const debug=running.webContents.debugger;debug.attach('1.3');try{const result=await debug.sendCommand('Runtime.evaluate',{expression:"document.querySelector('h1')?.textContent",returnByValue:true});assert.equal(result.result.value,'Smoke preview');const safe=await debug.sendCommand('Runtime.evaluate',{expression:'typeof window.require',returnByValue:true});assert.equal(safe.result.value,'undefined');}finally{debug.detach();}
  await click('Stop isolated project');
  await click('Visual layout designer');
  await wait("!!document.querySelector('#toolOutput .studio-panel')");
@@ -77,5 +76,6 @@ async function run(win){
  await make('Game smoke','game');await click('Scene editor / isometric');await wait("!!document.querySelector('#toolOutput canvas')");await click('Add object');await click('Perspective 3D view');await click('Orbit right');await click('Play 3D (Space to jump)');await click('Stop scene');await click('Save scene');await wait("document.querySelector('#content').value.includes('objects')");
  await make('AI smoke','ai');await click('Conversation studio');await wait("!!document.querySelector('#toolOutput textarea')");await click('Save conversation');await wait("document.querySelector('#content').value==='[]'");
  await click('Template library');await click('JavaScript utilities · Code Studio');await wait("document.querySelector('#heading').textContent==='JavaScript utilities'");await click('Code tools');await click('Go to line');assert.equal(await js("document.querySelector('#content').selectionStart"),0);
+ await js("document.querySelector('#content').value='console.log(123456789)';document.querySelector('#content').dispatchEvent(new Event('input'))");await wait("document.querySelector('#status').textContent==='Saved to disk.'");await click('Run isolated project');await wait("document.querySelector('#toolOutput pre')?.textContent.includes('123456789')");await click('Stop isolated project');
 }
 module.exports={run};
