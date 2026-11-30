@@ -8,6 +8,7 @@ function openWindow() {
   });
   win.webContents.setWindowOpenHandler(() => ({action:'deny'}));
   win.webContents.on('will-navigate', e => e.preventDefault());
+  win.webContents.on('will-frame-navigate', (event, details) => {const url=typeof details==='string'?details:details?.url;if(!url?.startsWith('blob:'))event.preventDefault();});
   win.loadFile(path.join(__dirname, 'src', 'index.html')).catch(console.error);
 }
 let generating=false;
@@ -26,6 +27,7 @@ ipcMain.handle('infinity:generate', async (event, data) => {
 app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
   session.defaultSession.setPermissionCheckHandler(()=>false);
+  session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*','ws://*/*','wss://*/*']},(_details,callback)=>callback({cancel:true}));
   openWindow();
   app.on('activate',()=>{ if(BrowserWindow.getAllWindows().length===0)openWindow(); });
 });

@@ -1,13 +1,13 @@
 {
   "name": "project-infinity",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "A modular creative development workspace",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "check": "node --check main.js && node --check preload.js && node --check src/core.js && node --check src/workspace.js && node --check src/engines.js && node --check src/renderer.js"
+    "check": "node --check main.js && node --check preload.js && node --check src/core.js && node --check src/workspace.js && node --check src/engines.js && node --check src/renderer.js && node --check src/zip.js"
   },
   "devDependencies": {
     "electron": "45.5.0"

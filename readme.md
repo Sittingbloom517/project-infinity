@@ -1,12 +1,12 @@
 # Project Infinity Studio
 
-## v0.2 — Workspace and studio tools
+## v0.3 — Workspace and studio tools
 
 Install Node.js and npm, then run `npm install`, `npm run check`, `npm test`, `npm start`.
 
-- Create and manage projects across six categories, multiple files, tabs, find/replace, syntax coloring, line numbers and local autosave. Ctrl+S saves, Ctrl+F finds, Ctrl+N creates. JSON backups from v0.1 migrate on import. Back up important work before upgrading.
-- App/Web: edit an HTML file, insert basic HTML components, and preview static HTML in an isolated frame; scripts, forms and remote assets are blocked. Download individual source files.
-- Game: edit game.json (width, height, speed, player, target and background hex colors); play the collection game with arrows or WASD. This is one configurable game mechanic, not a general game engine.
+- Create and manage projects across six categories, multiple files, tabs, find/replace, syntax coloring, line numbers and local autosave. Ctrl+S saves, Ctrl+F finds, Ctrl+N creates. JSON backups from v0.1 migrate on import. Back up important work before upgrading. Projects can be duplicated and exported as standard uncompressed ZIP archives.
+- App/Web: edit an HTML file, insert basic HTML components, and preview static HTML in an isolated frame; scripts, forms and remote assets are blocked. Download individual source files or a complete portable ZIP. CSS project files are concatenated for static preview; JavaScript is not executed.
+- Game: edit game.json (width, height, speed, player, target and background hex colors); play the collection game with arrows or WASD, or use the configuration form. This is one configurable game mechanic, not a general game engine.
 - Computer: run a 32-bit accumulator machine with 256 memory cells. Instructions: SET, ADD, SUB, MUL, STORE, LOAD, JMP, JZ, PRINT, HALT. Labels end with a colon; semicolon begins a comment. Runs are bounded at 10,000 instructions.
 - AI: install and start Ollama locally, pull a model, enter its name and a prompt, then click Ask local AI. The editor supplies the system prompt. Requests go only to 127.0.0.1:11434; no cloud keys are required.
 - Templates: export any project as a declarative JSON manifest or import a manifest with schema 1, name, type, and files (path/text). No executable plugins are loaded.

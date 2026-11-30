@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+- Portable project ZIP export, duplicate projects and studio home navigation.
+- Static HTML preview with project CSS and blocked renderer network requests.
+- Game configuration form, stricter CPU memory addressing and integer game dimensions.
+- Plain-text fallback for very large documents.
+
 ## 0.2.0
 - Multi-file projects, portable path validation, file tabs, syntax coloring, line numbers and find/replace.
 - Schema 2 backups and backward-compatible migration from schema 1.
