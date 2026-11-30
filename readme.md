@@ -1,6 +1,6 @@
 # Project Infinity Studio
 
-## v0.3 — Workspace and studio tools
+## v0.3.1 — Workspace and studio tools
 
 Install Node.js and npm, then run `npm install`, `npm run check`, `npm test`, `npm start`.
 
@@ -15,3 +15,6 @@ Install Node.js and npm, then run `npm install`, `npm run check`, `npm test`, `n
 Browser storage has a quota; export backups regularly. The editor does not run arbitrary JavaScript. Syntax highlighting is lightweight rather than language-complete. The visual builder, game mechanic, virtual CPU and template SDK are foundational implementations, not full production engines. No marketplace server, installer or signed release is included.
 
 See AGENTS.md and ROADMAP.md. Contributions via GitHub issues and pull requests are welcome.
+
+### Recovery
+If saving fails, download the current file, retry saving or explicitly discard unsaved changes. If the stored workspace is corrupt, use Export raw workspace before troubleshooting. Existing storage is not automatically deleted. Static preview uses a separate sandboxed local protocol; JavaScript and network requests are blocked.

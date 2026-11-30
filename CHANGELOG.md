@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+- Fix startup crash by deferring scripts until dialogs and controls exist.
+- Fix stale file-tab closures overwriting newer edits; normalize persisted project data.
+- Provide explicit unsaved-change discard and raw-workspace recovery export; recheck dirty state after asynchronous imports.
+- Serve static preview from an isolated custom protocol with a separate restrictive CSP; validate IPC sender against the exact application URL.
+- Limit replacement expansion and use intended studio entry files.
+
 ## 0.3.0
 - Portable project ZIP export, duplicate projects and studio home navigation.
 - Static HTML preview with project CSS and blocked renderer network requests.

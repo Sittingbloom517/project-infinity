@@ -1,5 +1,14 @@
-const { app, BrowserWindow, session, ipcMain } = require('electron');
+const { app, BrowserWindow, session, ipcMain, protocol, dialog } = require('electron');
 const path = require('node:path');
+const {pathToFileURL}=require('node:url');
+const {randomUUID}=require('node:crypto');
+const previews=require('./preview')();
+const appURL=pathToFileURL(path.join(__dirname,'src','index.html')).href;
+protocol.registerSchemesAsPrivileged([{scheme:'infinity-preview',privileges:{standard:true,secure:true}}]);
+function assertSender(event){if(!event.senderFrame||event.senderFrame!==event.sender.mainFrame||event.senderFrame.url!==appURL)throw Error('Invalid sender');}
+ipcMain.handle('infinity:preview',(event,data)=>{assertSender(event);return previews.create(data,randomUUID());});
+ipcMain.handle('infinity:release-preview',(event,url)=>{assertSender(event);if(typeof url==='string')previews.release(url);});
+
 function openWindow() {
   const win = new BrowserWindow({
     width: 1200, height: 800, minWidth: 760, minHeight: 540,
@@ -8,12 +17,12 @@ function openWindow() {
   });
   win.webContents.setWindowOpenHandler(() => ({action:'deny'}));
   win.webContents.on('will-navigate', e => e.preventDefault());
-  win.webContents.on('will-frame-navigate', (event, legacyUrl) => {const url=event.url??legacyUrl;if(event.isMainFrame||typeof url!=='string'||!url.startsWith('blob:'))event.preventDefault();});
-  win.loadFile(path.join(__dirname, 'src', 'index.html')).catch(console.error);
+  win.webContents.on('will-frame-navigate', event => {if(event.isMainFrame||!previews.get(event.url))event.preventDefault();});
+  win.loadFile(path.join(__dirname, 'src', 'index.html')).catch(error=>{console.error(error);dialog.showErrorBox('Infinity could not start',error.message);});
 }
 let generating=false;
 ipcMain.handle('infinity:generate', async (event, data) => {
-  if(event.senderFrame !== event.sender.mainFrame || !event.senderFrame.url.startsWith('file:')) throw Error('Invalid sender');
+  assertSender(event);
   if(generating) throw Error('An AI request is already running.');
   if(!data || typeof data.model!=='string' || !/^[a-zA-Z0-9_./:-]{1,120}$/.test(data.model) || typeof data.prompt!=='string' || !data.prompt.trim() || data.prompt.length>16000 || typeof data.system!=='string' || data.system.length>16000) throw Error('Invalid model or prompt.');
   generating=true;
@@ -25,9 +34,10 @@ ipcMain.handle('infinity:generate', async (event, data) => {
   } finally {generating=false;}
 });
 app.whenReady().then(() => {
+  protocol.handle('infinity-preview',request=>{const html=previews.get(request.url);return new Response(html??'Preview expired',{status:html===undefined?404:200,headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':previews.policy,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});});
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
   session.defaultSession.setPermissionCheckHandler(()=>false);
-  session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*','ws://*/*','wss://*/*']},(_details,callback)=>callback({cancel:true}));
+  session.defaultSession.webRequest.onBeforeRequest({urls:['<all_urls>']},(details,callback)=>{const blocked=/^(https?|wss?|ftp):/i.test(details.url);callback({cancel:blocked});});
   openWindow();
   app.on('activate',()=>{ if(BrowserWindow.getAllWindows().length===0)openWindow(); });
 });
