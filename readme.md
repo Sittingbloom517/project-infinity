@@ -1,6 +1,6 @@
 # Project Infinity Studio
 
-## v0.4.0 — Workspace and studio tools
+## v0.4.1 — Workspace and studio tools
 
 Install Node.js and npm, then run `npm install`, `npm run check`, `npm test`, `npm start`.
 
@@ -21,3 +21,5 @@ If saving fails, download the current file, retry saving or explicitly discard u
 
 ### Tests
 `npm test` runs Node unit and filesystem tests. `npm run test:smoke` launches the actual Electron app with a temporary userData directory and checks project creation, editing, tabs, disk persistence, preview and reload. Linux CI can use `xvfb-run -a npm run test:smoke` as a non-root user. The smoke test does not modify your regular workspace.
+
+The Previous workspace backup button exports the last valid snapshot, stored separately as workspace.previous.json. It never silently overwrites the active workspace. For manual recovery, exit Infinity and keep a copy of both files first. Directory sync is attempted on non-Windows platforms; Windows retries transient rename failures. This is not a guarantee against hardware failure. The CI audit checks known high-severity dependency issues.

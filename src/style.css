@@ -5,3 +5,5 @@
 #content,#highlight{font-variant-ligatures:none;scrollbar-gutter:stable}#content{overflow:scroll}#highlight{overflow:scroll;scrollbar-color:transparent transparent}#highlight::-webkit-scrollbar-thumb{background:transparent}#tabs{max-height:140px;overflow:auto}#discardChanges{color:#ffb4ba}
 
 #content[readonly]{caret-color:transparent}body:not([data-ready=true]) #studios{opacity:.55}
+
+#editbox,#content,#highlight,#lines{overflow-anchor:none}#content,#highlight{font-kerning:none;font-variant-ligatures:none;white-space:pre;tab-size:2}#content{word-break:normal;overflow-wrap:normal}

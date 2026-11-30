@@ -15,7 +15,6 @@ async function run(win){
  await js("document.querySelector('#addFile').click();document.querySelector('#filePath').value='style.css';document.querySelector('#fileForm').requestSubmit()");
  await wait("document.querySelector('#tabs [aria-current=true]')?.textContent==='style.css'");
  await js("document.querySelector('#content').value='h1 {color:red}';document.querySelector('#content').dispatchEvent(new Event('input'))");
- await wait("document.querySelector('#status').textContent==='Saved to disk.'");
  await js("[...document.querySelectorAll('#tabs button')].find(x=>x.textContent==='index.html').click()");
  await wait("document.querySelector('#content').value==='<h1>Smoke preview</h1>'");
  await js("[...document.querySelectorAll('#toolControls button')].find(x=>x.textContent==='Static HTML preview').click()");

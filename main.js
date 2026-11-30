@@ -21,6 +21,7 @@ protocol.registerSchemesAsPrivileged([{scheme:'infinity-preview',privileges:{sta
 function assertSender(event){if(!event.senderFrame||event.senderFrame!==event.sender.mainFrame||event.senderFrame.url!==appURL)throw Error('Invalid sender');}
 ipcMain.handle('infinity:read-workspace',event=>{assertSender(event);return store.read();});
 ipcMain.handle('infinity:read-recovery',event=>{assertSender(event);return store.readRaw();});
+ipcMain.handle('infinity:read-previous',event=>{assertSender(event);return store.readPrevious();});
 ipcMain.handle('infinity:write-workspace',(event,raw)=>{assertSender(event);return store.write(raw);});
 ipcMain.handle('infinity:preview',(event,data)=>{assertSender(event);return previews.create(data,randomUUID());});
 ipcMain.handle('infinity:release-preview',(event,url)=>{assertSender(event);if(typeof url==='string')previews.release(url);});
@@ -29,10 +30,11 @@ function openWindow() {
   const win = new BrowserWindow({
     width: 1200, height: 800, minWidth: 760, minHeight: 540,
     backgroundColor: '#11131d', title: 'Infinity Studio',
-    webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js') }
+    webPreferences: { nodeIntegration: false, nodeIntegrationInSubFrames: false, nodeIntegrationInWorker: false, webviewTag: false, webSecurity: true, allowRunningInsecureContent: false, contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js') }
   });
   win.webContents.on('will-attach-webview',event=>event.preventDefault());
   win.webContents.on('render-process-gone',(_event,details)=>{console.error('Renderer stopped:',details.reason);if(smoke)app.exit(1);else dialog.showErrorBox('Infinity renderer stopped','Restart Infinity to reopen your saved workspace.');});
+  win.webContents.on('will-prevent-unload',()=>{if(!win.isDestroyed())win.webContents.send('infinity:close-blocked');});
   win.webContents.setWindowOpenHandler(() => ({action:'deny'}));
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.on('will-frame-navigate', event => {if(event.isMainFrame||!previews.get(event.url))event.preventDefault();});
@@ -62,6 +64,8 @@ app.whenReady().then(() => {
   protocol.handle('infinity-preview',request=>{const html=previews.get(request.url);return new Response(html??'Preview expired',{status:html===undefined?404:200,headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':previews.policy,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});});
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
   session.defaultSession.setPermissionCheckHandler(()=>false);
+  session.defaultSession.setDevicePermissionHandler(()=>false);
+  session.defaultSession.on('will-download',(event,item,contents)=>{if(!contents||contents.getURL()!==appURL||!item.getURL().startsWith('blob:'))event.preventDefault();});
   session.defaultSession.webRequest.onBeforeRequest((details,callback)=>{const blocked=/^(https?|wss?|ftp):/i.test(details.url);callback({cancel:blocked});});
   openWindow();
   app.on('activate',()=>{ if(BrowserWindow.getAllWindows().length===0)openWindow(); });

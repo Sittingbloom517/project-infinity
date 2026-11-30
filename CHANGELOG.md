@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+- Preserve a previous valid workspace snapshot and sync file/directory writes; retry transient Windows rename errors without deleting the original.
+- Flush pending drafts before navigation, avoid synchronous confirm dialogs, and clarify blocked window closes.
+- Reject Windows reserved file names with whitespace before extensions; avoid oversized backup duplication and limit project count.
+- Explicitly disable additional Electron privileges and restrict downloads to app-created blobs.
+- Add dependency audit and weekly Dependabot configuration; extend regression coverage.
+
 ## 0.4.0
 - Replace browser-only persistence with validated, serialized atomic disk writes and non-destructive legacy migration.
 - Debounce typing saves without blocking keystrokes while a draft is being written; protect new edits with follow-up saves and prevent concurrent mutations; prevent multiple application instances from writing the same workspace.

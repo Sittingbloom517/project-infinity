@@ -13,3 +13,20 @@
 Research informed original implementation; no third-party source code copied. These are engineering references, not reports about Infinity itself.
 
 - Ollama cloud policy and API metadata: https://github.com/ollama/ollama/blob/main/docs/faq.mdx and https://github.com/ollama/ollama/blob/main/api/types.go — a localhost server can proxy remote models; reject remote metadata and recommend server-side no-cloud mode.
+
+## Second reliability and security review
+- Stack Overflow: https://stackoverflow.com/questions/45827709/confirm-beforeunload-in-electron — Electron's close handling differs from browser prompts.
+- GitHub Issues: https://github.com/electron/electron/issues/50647 — avoid synchronous dialogs in unload path on Windows.
+- GitHub security advisories: https://github.com/electron/electron/security/advisories/GHSA-jr5w-w6x2-84p9 — certificate mitigation already fixed in installed major; https://github.com/electron/electron/security/advisories/GHSA-p2rr-rvmm-c5fp — sandboxed external handlers; retain denied permissions.
+- NVD: https://nvd.nist.gov/vuln/detail/CVE-2026-102677 — older sandboxed preload cache issue; pinned Electron 45 is outside listed affected versions.
+- Chromium issue: https://issues.chromium.org/41477953 — historical textarea scroll anchoring issue; disable anchoring for editor and test alignment.
+- DEV: https://dev.to/bme/building-a-secure-local-video-player-in-electron-3ki9 — narrow bridge and custom protocols.
+- Hacker News: https://news.ycombinator.com/item?id=32550267 — community discussion about narrow IPC and sandboxing; corroborated with official docs.
+- npm: https://www.npmjs.com/package/electron?activeTab=versions and https://releases.electronjs.org/release/v45.5.0 — stable 45.5.0 retained on 2026-11-30.
+- OWASP: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html — allowlist input and bound sizes.
+- Microsoft Learn: https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file — reserved names including names followed by extensions.
+- Crash consistency paper (abstract): https://www.microsoft.com/en-us/research/publication/finding-crash-consistency-bugs-with-bounded-black-box-crash-testing/ — test persistence failure paths; previous snapshot and directory sync are defense in depth, not a proof of crash safety.
+- Playwright: https://playwright.dev/docs/api/class-electron — automated Electron interaction; native dialog limitations. Keep dependency-free Electron smoke runner for now.
+- Electron community: https://www.electronjs.org/community — public community resources consulted; private Discord messages were not accessible.
+- YouTube: https://www.youtube.com/watch?v=iXDkQPcYnso — public description only; full transcript not accessible.
+- CodeProject: search attempted; no relevant reliable result was retrieved. No findings attributed to it.
