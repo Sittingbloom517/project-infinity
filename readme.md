@@ -1,6 +1,6 @@
 # Project Infinity Studio
 
-## v0.5.0 — Workspace and studio tools
+## v0.6.0 — Workspace and studio tools
 
 Install Node.js and npm, then run `npm install`, `npm run check`, `npm test`, `npm start`.
 
@@ -32,3 +32,6 @@ The Previous workspace backup button exports the last valid snapshot, stored sep
 - Code: line navigation, whitespace trimming and JSON formatting.
 - All studios: review declarative plugin manifests before applying insert-text, replace-text or add-file actions. No arbitrary plugin code is executed. Offline template library has six starter templates; the Browse online templates button fetches a read-only public catalog from the repository. No project content is uploaded; templates are validated before installation. There is no marketplace account system, payments or submission server.
 - Portable build: after npm install and npm start once to fetch Electron, run npm run package:portable on Windows or Linux. Output is a folder under dist/. Windows portable output includes Install.ps1, a user-local installer that copies the packaged app into a versioned folder and adds a Start menu shortcut. Run it from the extracted portable folder if you want to install; you can also run Infinity.exe directly. It does not erase older installations or workspace data. This is unsigned development software, not a signed MSI or setup executable. CI builds portable folders and uploads the Windows folder as a workflow artifact, not a published release.
+
+### Isolated execution
+App, Web and Code Studio can run a project in a separate sandboxed window with a unique memory-only session. HTML, CSS and JavaScript files are served from the project, not the disk. Code Studio supports JavaScript modules; output appears in the studio console. Use Stop isolated project to close it. Network requests, native permissions, Node.js, external navigation and downloads are denied. Only text-based project assets are supported. This does not execute native Python, C++ or other host programs.

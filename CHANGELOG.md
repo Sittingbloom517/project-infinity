@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+- Add isolated multi-file HTML/CSS/JavaScript execution and JavaScript module runner, console output and stop control, with dedicated in-memory sessions and network/permission isolation.
+
+
 ## 0.5.0
 - Add a read-only public GitHub template marketplace with bounded downloads, strict validation and explicit installation.
 - Add visual component designer and generated HTML, editable collection scenes with wall collision and isometric projection, stepwise CPU debugger with stack and new instructions, Ollama model discovery and multi-turn chat, editor tools, reviewed declarative plugins and offline template library.

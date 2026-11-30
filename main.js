@@ -16,8 +16,10 @@ const lock=app.requestSingleInstanceLock();
 if(!lock)app.quit();
 app.on('second-instance',()=>{const win=BrowserWindow.getAllWindows()[0];if(win){if(win.isMinimized())win.restore();win.focus();}});
 const previews=require('./preview')();
+const runtime=require('./runtime')(core);
+const runners=new Map();
 const appURL=pathToFileURL(path.join(__dirname,'src','index.html')).href;
-protocol.registerSchemesAsPrivileged([{scheme:'infinity-preview',privileges:{standard:true,secure:true}}]);
+protocol.registerSchemesAsPrivileged([{scheme:'infinity-preview',privileges:{standard:true,secure:true}},{scheme:'infinity-run',privileges:{standard:true,secure:true}}]);
 function assertSender(event){if(!event.senderFrame||event.senderFrame!==event.sender.mainFrame||event.senderFrame.url!==appURL)throw Error('Invalid sender');}
 ipcMain.handle('infinity:read-workspace',event=>{assertSender(event);return store.read();});
 ipcMain.handle('infinity:read-recovery',event=>{assertSender(event);return store.readRaw();});
@@ -26,6 +28,33 @@ ipcMain.handle('infinity:write-workspace',(event,raw)=>{assertSender(event);retu
 ipcMain.handle('infinity:preview',(event,data)=>{assertSender(event);return previews.create(data,randomUUID());});
 ipcMain.handle('infinity:release-preview',(event,url)=>{assertSender(event);if(typeof url==='string')previews.release(url);});
 
+ipcMain.handle('infinity:run-project',async(event,data)=>{
+ assertSender(event);
+ const owner=event.sender;
+ if(runners.has(owner.id)){const previous=runners.get(owner.id);if(!previous.isDestroyed())previous.destroy();}
+ const url=runtime.start(data,randomUUID());
+ const partition='infinity-run-'+randomUUID(),isolated=session.fromPartition(partition);
+ const runner=new BrowserWindow({width:900,height:650,title:'Infinity isolated runtime',autoHideMenuBar:true,webPreferences:{partition,nodeIntegration:false,contextIsolation:true,sandbox:true,webviewTag:false,webSecurity:true,devTools:false}});
+ runners.set(owner.id,runner);
+ isolated.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
+ isolated.setPermissionCheckHandler(()=>false);
+ isolated.setDevicePermissionHandler(()=>false);
+ isolated.on('will-download',e=>e.preventDefault());
+ const origin=new URL(url).hostname;
+ isolated.webRequest.onBeforeRequest((details,cb)=>{try{const u=new URL(details.url);cb({cancel:!(u.protocol==='infinity-run:'&&u.hostname===origin)&&u.protocol!=='data:'});}catch{cb({cancel:true});}});
+ isolated.protocol.handle('infinity-run',req=>{const page=runtime.resolve(req.url);return new Response(page?.body??'Not found',{status:page?200:404,headers:{'Content-Type':page?.type??'text/plain','Content-Security-Policy':page?.policy??"default-src 'none'",'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'}});});
+ runner.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+ runner.webContents.on('will-attach-webview',e=>e.preventDefault());
+ runner.webContents.on('will-navigate',e=>{if(!runtime.resolve(e.url))e.preventDefault();});
+ runner.webContents.on('will-frame-navigate',e=>{if(!runtime.resolve(e.url))e.preventDefault();});
+ const send=(message)=>{if(!owner.isDestroyed())owner.send('infinity:runtime-log',String(message).slice(0,4000));};
+ let logCount=0;runner.webContents.on('console-message',(_event,details)=>{if(logCount++<200)send(details.message??'');});
+ runner.webContents.on('render-process-gone',(_event,details)=>{send('Runtime stopped: '+details.reason);if(!runner.isDestroyed())runner.destroy();});
+ runner.on('closed',()=>{runtime.release(url);if(runners.get(owner.id)===runner)runners.delete(owner.id);});
+ owner.once('destroyed',()=>{if(!runner.isDestroyed())runner.destroy();});
+ try{await runner.loadURL(url);return true;}catch(error){if(!runner.isDestroyed())runner.destroy();throw error;}
+});
+ipcMain.handle('infinity:stop-project',event=>{assertSender(event);const runner=runners.get(event.sender.id);if(runner&&!runner.isDestroyed())runner.destroy();});
 function openWindow() {
   const win = new BrowserWindow({
     width: 1200, height: 800, minWidth: 760, minHeight: 540,

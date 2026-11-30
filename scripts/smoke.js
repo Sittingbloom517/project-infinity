@@ -52,6 +52,12 @@ async function run(win){
  await js("document.querySelector('#projects button').click()");
  await wait("document.querySelector('#content').value==='<h1>Smoke preview</h1>'");
  async function click(label){await js("[...document.querySelectorAll('button')].find(x=>x.textContent==="+JSON.stringify(label)+").click()");}
+ await click('Run isolated project');
+ await wait("document.querySelector('#status').textContent==='Project running in isolated window.'");
+ const running=require('electron').BrowserWindow.getAllWindows().find(w=>w.id!==win.id);
+ assert.ok(running);assert.equal(await running.webContents.executeJavaScript("document.querySelector('h1')?.textContent"),'Smoke preview');
+ assert.equal(await running.webContents.executeJavaScript("typeof window.require"),'undefined');
+ await click('Stop isolated project');
  await click('Visual layout designer');
  await wait("!!document.querySelector('#toolOutput .studio-panel')");
  await click('Add component');
