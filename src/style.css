@@ -11,3 +11,5 @@
 .studio-panel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:8px}.studio-panel label{display:flex;gap:5px;align-items:center;letter-spacing:0}.studio-panel input{max-width:170px}.studio-panel input[type=number]{width:75px}.studio-panel input[type=color]{width:46px;padding:4px}.chat-item{padding:10px;background:var(--panel);margin:8px 0;border-radius:8px}.chat-item p{white-space:pre-wrap;overflow-wrap:anywhere}#libraryItems{display:grid;gap:8px;margin:12px 0}
 
 #libraryDialog{max-height:85vh;overflow:auto}#remoteItems{display:grid;gap:8px;margin:12px 0}#libraryStatus{color:#c5b5fc}
+
+#submissionFiles{max-height:150px;overflow:auto;white-space:pre-wrap}aside{overflow:auto}#projects{min-height:100px}#submissionError{color:#ffb4ba}

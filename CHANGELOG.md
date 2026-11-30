@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.6.0
+- Add complete workspace backup import/export, explicit corrupt-file recovery, project-wide text search and reviewable GitHub marketplace submission manifests.
 - Export app and web projects as independent sandboxed Electron applications with a portable packaging command.
 - Export independently playable 2D and 3D browser games with built-in runtime, touch controls and pause/restart.
 - Add cancellable streaming Ollama chat with incremental display, temperature setting, CPU source-line breakpoints and transactional multi-action declarative plugins.

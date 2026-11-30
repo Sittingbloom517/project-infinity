@@ -41,3 +41,5 @@ AI Conversation Studio streams responses from Ollama and offers cancellation and
 Scene Editor can export a standalone playable 2D or 3D browser game ZIP. Extract it and open index.html; the game includes its own runtime, keyboard and touch controls, pause/restart and coin objectives. No external dependencies are required.
 
 App and Web Studio also export a standalone desktop application source ZIP. Extract, run npm install and npm start, then npm run package:portable to generate an unsigned executable folder. Exported applications run in their own sandbox without Node integration, network access, or native permissions.
+
+Workspace backups can now be exported in full and imported as new copies. If the disk workspace is damaged, explicitly importing a valid backup preserves the damaged data in a separate rescue file before restoration. Code Studio supports project-wide text search. To contribute to the public template catalog, prepare a submission locally and follow CONTRIBUTING.md; GitHub authentication and maintainer review happen outside the app.

@@ -35,3 +35,5 @@ test('previous valid snapshot survives replacement failure and transient Windows
  block=true;await assert.rejects(store.write(c));assert.equal(JSON.parse(await store.read())[0].name,'Second');assert.equal(JSON.parse(await store.readPrevious())[0].name,'Second');
  }finally{await fs.rm(dir,{recursive:true,force:true});}
 });
+
+test('explicit corrupt workspace restore preserves original and rejects replacing healthy data',async()=>{const dir=await fs.mkdtemp(path.join(os.tmpdir(),'infinity-restore-'));try{const store=createStore(fs,path,core,randomUUID,dir);const p=core.make('Restored','web','1',new Date().toISOString()),raw=JSON.stringify([p]);await fs.writeFile(path.join(dir,'workspace.json'),'damaged');const result=await store.restoreCorrupt(raw);assert.equal(await fs.readFile(result.rescue,'utf8'),'damaged');assert.equal(JSON.parse(await store.read())[0].name,'Restored');await assert.rejects(store.restoreCorrupt(raw));}finally{await fs.rm(dir,{recursive:true,force:true});}});

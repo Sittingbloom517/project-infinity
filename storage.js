@@ -16,6 +16,11 @@ function storeV2(fs,path,core,uuid,dir,opts={}){
   queue=operation.catch(()=>{});return operation;
  }
  async function readPrevious(){const raw=await readRaw(backup);if(raw!==null)decode(raw);return raw;}
- return {read,readRaw,readPrevious,write};
+ async function restoreCorrupt(raw){
+  const clean=JSON.stringify(decode(raw));if(Buffer.byteLength(clean,"utf8")>limit)throw Error("Workspace exceeds 32 MiB.");
+  const operation=queue.then(async()=>{const old=await readRaw();if(old===null)throw Error("No damaged workspace to restore.");let valid=true;try{decode(old);}catch{valid=false;}if(valid)throw Error("Workspace is valid; import copies instead.");const rescue=path.join(dir,"workspace.damaged-"+uuid()+".json");await atomic(rescue,old);await atomic(target,clean);return {rescue};});
+  queue=operation.catch(()=>{});return operation;
+ }
+ return {read,readRaw,readPrevious,write,restoreCorrupt};
 }
 module.exports=storeV2;

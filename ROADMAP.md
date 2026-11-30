@@ -16,5 +16,5 @@
 - Advanced bundling, assets and debugging.
 - Richer virtual hardware and devices.
 - Additional local providers and richer conversation management.
-- Executable plugin isolation and full marketplace submission/moderation service.
+- Executable plugin isolation and dedicated marketplace service; GitHub account/PR-based submission and human moderation are documented.
 - Signed installer, comprehensive UI testing and stable release.

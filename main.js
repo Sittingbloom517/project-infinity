@@ -24,6 +24,7 @@ function assertSender(event){if(!event.senderFrame||event.senderFrame!==event.se
 ipcMain.handle('infinity:read-workspace',event=>{assertSender(event);return store.read();});
 ipcMain.handle('infinity:read-recovery',event=>{assertSender(event);return store.readRaw();});
 ipcMain.handle('infinity:read-previous',event=>{assertSender(event);return store.readPrevious();});
+ipcMain.handle('infinity:restore-corrupt',async(event,raw)=>{assertSender(event);return store.restoreCorrupt(raw);});
 ipcMain.handle('infinity:write-workspace',(event,raw)=>{assertSender(event);return store.write(raw);});
 ipcMain.handle('infinity:preview',(event,data)=>{assertSender(event);return previews.create(data,randomUUID());});
 ipcMain.handle('infinity:release-preview',(event,url)=>{assertSender(event);if(typeof url==='string')previews.release(url);});
