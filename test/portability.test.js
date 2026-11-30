@@ -1,0 +1,2 @@
+const test=require('node:test');const assert=require('node:assert/strict');const core=require('../src/workspace');
+test('portable file names and compact backups',()=>{const p=core.make('Demo','code','1',new Date().toISOString());for(const name of ['CON .txt','NUL .js','COM1.txt','../bad','LPT9 .log'])assert.throws(()=>core.add(p,name));const raw=core.exportProject(p);assert.equal(Object.hasOwn(JSON.parse(raw).project,'content'),false);assert.equal(core.importProject(raw,'2',new Date().toISOString()).files[0].text,p.files[0].text);});

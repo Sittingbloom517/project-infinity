@@ -1,0 +1,3 @@
+const test=require('node:test');const assert=require('node:assert/strict');const zip=require('../src/zip');
+function zipTest(zip,ok,throws){const b=zip([{path:"folder/main.txt",text:"hello"},{path:"index.html",text:"é"}]),v=new DataView(b.buffer);ok(v.getUint32(0,true)===0x04034b50);ok(v.getUint32(14,true)===0x3610a686);ok(v.getUint32(b.length-22,true)===0x06054b50);ok(v.getUint16(b.length-12,true)===2);ok(v.getUint32(v.getUint32(b.length-6,true),true)===0x02014b50);throws(()=>zip([{path:"../bad",text:"x"}]));}
+test('ZIP signatures, CRC, directory and path checks',()=>zipTest(zip,assert.ok,assert.throws));
