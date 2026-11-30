@@ -4,7 +4,7 @@ const {setTimeout:delay}=require('node:timers/promises');
 async function run(win){
  const wc=win.webContents;
  async function js(code){try{new Function(code);return await wc.executeJavaScript(code,true);}catch(e){throw Error('Renderer test failed: '+code+'; '+e.message);}}
- async function wait(code){for(let i=0;i<100;i++){if(await js(code))return;await delay(100);}throw Error('Timed out: '+code);}
+ async function wait(code){for(let i=0;i<100;i++){if(await js(code))return;await delay(100);}throw Error('Timed out: '+code+'; status: '+await js("document.querySelector('#status')?.textContent")+'; output: '+await js("document.querySelector('#toolOutput')?.textContent"));}
  await wait("document.body.dataset.ready==='true'");
  assert.equal(await js("typeof window.infinityAI.writeWorkspace"),"function");
  assert.equal(await js("typeof window.require"),"undefined");

@@ -44,13 +44,13 @@ ipcMain.handle('infinity:run-project',async(event,data)=>{
  isolated.webRequest.onBeforeRequest((details,cb)=>{try{const u=new URL(details.url);cb({cancel:!(u.protocol==='infinity-run:'&&u.hostname===origin)&&u.protocol!=='data:'});}catch{cb({cancel:true});}});
  if(runnerPartitions.has(partition))isolated.protocol.unhandle('infinity-run');
  runnerPartitions.add(partition);
- isolated.protocol.handle('infinity-run',req=>{const page=new URL(req.url).hostname===origin?runtime.resolve(req.url):null;return new Response(page?.body??'Not found',{status:page?200:404,headers:{'Content-Type':page?.type??'text/plain','Access-Control-Allow-Origin':'null','Content-Security-Policy':page?.policy??"default-src 'none'",'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'}});});
+ isolated.protocol.handle('infinity-run',req=>{const page=new URL(req.url).hostname===origin?runtime.resolve(req.url):null;if(smoke)console.log('Runtime protocol:',req.url,page?'found':'missing');return new Response(page?.body??'Not found',{status:page?200:404,headers:{'Content-Type':page?.type??'text/plain','Access-Control-Allow-Origin':'null','Content-Security-Policy':page?.policy??"default-src 'none'",'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'}});});
  runner.webContents.setWindowOpenHandler(()=>({action:'deny'}));
  runner.webContents.on('will-attach-webview',e=>e.preventDefault());
  runner.webContents.on('will-navigate',e=>{if(!runtime.resolve(e.url)||new URL(e.url).hostname!==origin)e.preventDefault();});
  runner.webContents.on('will-frame-navigate',e=>{if(!runtime.resolve(e.url)||new URL(e.url).hostname!==origin)e.preventDefault();});
  const send=(message)=>{if(!owner.isDestroyed())owner.send('infinity:runtime-log',String(message).slice(0,4000));};
- let logCount=0;runner.webContents.on('console-message',(_event,details)=>{if(logCount++<200)send(details.message??'');});
+ let logCount=0;runner.webContents.on('console-message',(event,level,message)=>{const line=event.message??(typeof level==='object'?level.message:message)??'';if(smoke)console.log('Runtime console:',line);if(logCount++<200)send(line);});
  runner.webContents.on('render-process-gone',(_event,details)=>{send('Runtime stopped: '+details.reason);if(!runner.isDestroyed())runner.destroy();});
  runner.on('closed',()=>{runtime.release(url);if(runners.get(owner.id)===runner)runners.delete(owner.id);});
  const closeRunner=()=>{if(!runner.isDestroyed())runner.destroy();};owner.once('destroyed',closeRunner);runner.once('closed',()=>{owner.removeListener('destroyed',closeRunner);});
