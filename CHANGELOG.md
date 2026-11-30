@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+- Add visual component designer and generated HTML, editable collection scenes with wall collision and isometric projection, stepwise CPU debugger with stack and new instructions, Ollama model discovery and multi-turn chat, editor tools, reviewed declarative plugins and offline template library.
+- Add portable Windows/Linux packaging command and new model/API tests.
+
 ## 0.4.1
 - Preserve a previous valid workspace snapshot and sync file/directory writes; retry transient Windows rename errors without deleting the original.
 - Flush pending drafts before navigation, avoid synchronous confirm dialogs, and clarify blocked window closes.

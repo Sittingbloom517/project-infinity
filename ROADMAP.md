@@ -6,11 +6,13 @@
 
 - 0.3: ZIP source export, project duplication, basic game settings and static CSS preview.
 
+- 0.5: visual component editing, scene editor with collision/isometric view, CPU debugger, local chat history files, reviewed declarative plugin actions, offline template library, portable build command.
+
 ## Remaining
 - Full visual layout designer and desktop application export.
 - General-purpose game engine and scene editor.
 - Multi-file web bundler and isolated interactive preview.
-- Richer virtual hardware and debugging.
-- AI conversation history and provider management.
+- Richer virtual hardware, devices, and breakpoints.
+- AI streaming, additional local providers and richer conversation management.
 - Permissioned plugin SDK and template marketplace.
 - Packaged installers, comprehensive UI testing and stable release.

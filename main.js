@@ -45,7 +45,10 @@ function openWindow() {
   win.webContents.on('will-frame-navigate', event => {if(event.isMainFrame||!previews.get(event.url))event.preventDefault();});
   win.loadFile(path.join(__dirname, 'src', 'index.html')).then(()=>{if(smoke)require('./scripts/smoke').run(win).then(()=>{console.log('Electron smoke passed');app.exit(0);},error=>{console.error(error);app.exit(1);});}).catch(error=>{console.error(error);if(smoke)app.exit(1);else dialog.showErrorBox('Infinity could not start',error.message);});
 }
+const localAI=require('./local-ai');
 let generating=false;
+ipcMain.handle('infinity:models',event=>{assertSender(event);return localAI.models(fetch);});
+ipcMain.handle('infinity:chat',async(event,data)=>{assertSender(event);if(generating)throw Error('An AI request is already running.');generating=true;try{return await localAI.chat(fetch,data);}finally{generating=false;}});
 ipcMain.handle('infinity:generate', async (event, data) => {
   assertSender(event);
   if(generating) throw Error('An AI request is already running.');

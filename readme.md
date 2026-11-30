@@ -1,6 +1,6 @@
 # Project Infinity Studio
 
-## v0.4.1 — Workspace and studio tools
+## v0.5.0 — Workspace and studio tools
 
 Install Node.js and npm, then run `npm install`, `npm run check`, `npm test`, `npm start`.
 
@@ -23,3 +23,12 @@ If saving fails, download the current file, retry saving or explicitly discard u
 `npm test` runs Node unit and filesystem tests. `npm run test:smoke` launches the actual Electron app with a temporary userData directory and checks project creation, editing, tabs, disk persistence, preview and reload. Linux CI can use `xvfb-run -a npm run test:smoke` as a non-root user. The smoke test does not modify your regular workspace.
 
 The Previous workspace backup button exports the last valid snapshot, stored separately as workspace.previous.json. It never silently overwrites the active workspace. For manual recovery, exit Infinity and keep a copy of both files first. Directory sync is attempted on non-Windows platforms; Windows retries transient rename failures. This is not a guarantee against hardware failure. The CI audit checks known high-severity dependency issues.
+
+## New studio tools
+- App/Web: Visual layout designer generates layout.json and infinity-layout.html without replacing your existing HTML. Use the existing static preview for the generated file.
+- Game: Scene editor supports editable objects, walls, collection, and an isometric projection of the 2D world (not a full 3D engine).
+- Computer: CPU debugger supports single stepping, stack, DIV/MOD/JNZ and memory display, with a 10,000-instruction bound.
+- AI: Conversation studio discovers Ollama models and sends local multi-turn chat. Save conversation writes conversation.json into the project. Set OLLAMA_NO_CLOUD=1 on the server for local-only operation.
+- Code: line navigation, whitespace trimming and JSON formatting.
+- All studios: review declarative plugin manifests before applying insert-text, replace-text or add-file actions. No arbitrary plugin code is executed. Offline template library has six starter templates; no online marketplace is deployed.
+- Portable build: after npm install and npm start once to fetch Electron, run npm run package:portable on Windows or Linux. Output is a folder under dist/. This is not a signed installer.
