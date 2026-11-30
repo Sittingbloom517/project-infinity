@@ -14,7 +14,7 @@
 - More advanced visual layout designer and signed app distribution.
 - General-purpose game engine and scene editor.
 - Advanced bundling, assets and debugging.
-- Richer virtual hardware and devices.
+- More virtual devices and full-system emulation (the existing custom CPU now has serial I/O, keyboard and framebuffer).
 - Additional local providers and richer conversation management.
 - Executable plugin isolation and dedicated marketplace service; GitHub account/PR-based submission and human moderation are documented.
 - Signed installer, comprehensive UI testing and stable release.
