@@ -1,6 +1,6 @@
 # Project Infinity Studio
 
-## v0.3.1 — Workspace and studio tools
+## v0.4.0 — Workspace and studio tools
 
 Install Node.js and npm, then run `npm install`, `npm run check`, `npm test`, `npm start`.
 
@@ -12,9 +12,12 @@ Install Node.js and npm, then run `npm install`, `npm run check`, `npm test`, `n
 - Templates: export any project as a declarative JSON manifest or import a manifest with schema 1, name, type, and files (path/text). No executable plugins are loaded.
 
 ## Limitations
-Browser storage has a quota; export backups regularly. The editor does not run arbitrary JavaScript. Syntax highlighting is lightweight rather than language-complete. The visual builder, game mechanic, virtual CPU and template SDK are foundational implementations, not full production engines. No marketplace server, installer or signed release is included.
+Projects now save to an atomic JSON file in the application userData/infinity-data directory (32 MiB workspace limit). Export backups regularly. Existing browser storage is imported on first run if the disk workspace does not exist and is never deleted. When moving from an older checkout, export your projects from that checkout first if automatic migration cannot find its origin. The editor does not run arbitrary JavaScript. Syntax highlighting is lightweight rather than language-complete. The visual builder, game mechanic, virtual CPU and template SDK are foundational implementations, not full production engines. No marketplace server, installer or signed release is included.
 
 See AGENTS.md and ROADMAP.md. Contributions via GitHub issues and pull requests are welcome.
 
 ### Recovery
 If saving fails, download the current file, retry saving or explicitly discard unsaved changes. If the stored workspace is corrupt, use Export raw workspace before troubleshooting. Existing storage is not automatically deleted. Static preview uses a separate sandboxed local protocol; JavaScript and network requests are blocked.
+
+### Tests
+`npm test` runs Node unit and filesystem tests. `npm run test:smoke` launches the actual Electron app with a temporary userData directory and checks project creation, editing, tabs, disk persistence, preview and reload. Linux CI can use `xvfb-run -a npm run test:smoke` as a non-root user. The smoke test does not modify your regular workspace.

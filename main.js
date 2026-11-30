@@ -2,10 +2,25 @@ const { app, BrowserWindow, session, ipcMain, protocol, dialog } = require('elec
 const path = require('node:path');
 const {pathToFileURL}=require('node:url');
 const {randomUUID}=require('node:crypto');
+const fs=require('node:fs/promises');
+const createStore=require('./storage');
+const core=require('./src/workspace');
+const smoke=process.argv.includes('--infinity-smoke');
+if(smoke){
+  const temp=require('node:fs').mkdtempSync(path.join(require('node:os').tmpdir(),'infinity-smoke-'));
+  app.setPath('userData',temp);
+}
+let store;
+const lock=app.requestSingleInstanceLock();
+if(!lock)app.quit();
+app.on('second-instance',()=>{const win=BrowserWindow.getAllWindows()[0];if(win){if(win.isMinimized())win.restore();win.focus();}});
 const previews=require('./preview')();
 const appURL=pathToFileURL(path.join(__dirname,'src','index.html')).href;
 protocol.registerSchemesAsPrivileged([{scheme:'infinity-preview',privileges:{standard:true,secure:true}}]);
 function assertSender(event){if(!event.senderFrame||event.senderFrame!==event.sender.mainFrame||event.senderFrame.url!==appURL)throw Error('Invalid sender');}
+ipcMain.handle('infinity:read-workspace',event=>{assertSender(event);return store.read();});
+ipcMain.handle('infinity:read-recovery',event=>{assertSender(event);return store.readRaw();});
+ipcMain.handle('infinity:write-workspace',(event,raw)=>{assertSender(event);return store.write(raw);});
 ipcMain.handle('infinity:preview',(event,data)=>{assertSender(event);return previews.create(data,randomUUID());});
 ipcMain.handle('infinity:release-preview',(event,url)=>{assertSender(event);if(typeof url==='string')previews.release(url);});
 
@@ -15,10 +30,12 @@ function openWindow() {
     backgroundColor: '#11131d', title: 'Infinity Studio',
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js') }
   });
+  win.webContents.on('will-attach-webview',event=>event.preventDefault());
+  win.webContents.on('render-process-gone',(_event,details)=>{console.error('Renderer stopped:',details.reason);if(smoke)app.exit(1);else dialog.showErrorBox('Infinity renderer stopped','Restart Infinity to reopen your saved workspace.');});
   win.webContents.setWindowOpenHandler(() => ({action:'deny'}));
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.on('will-frame-navigate', event => {if(event.isMainFrame||!previews.get(event.url))event.preventDefault();});
-  win.loadFile(path.join(__dirname, 'src', 'index.html')).catch(error=>{console.error(error);dialog.showErrorBox('Infinity could not start',error.message);});
+  win.loadFile(path.join(__dirname, 'src', 'index.html')).then(()=>{if(smoke)require('./scripts/smoke').run(win).then(()=>{console.log('Electron smoke passed');app.exit(0);},error=>{console.error(error);app.exit(1);});}).catch(error=>{console.error(error);if(smoke)app.exit(1);else dialog.showErrorBox('Infinity could not start',error.message);});
 }
 let generating=false;
 ipcMain.handle('infinity:generate', async (event, data) => {
@@ -34,10 +51,12 @@ ipcMain.handle('infinity:generate', async (event, data) => {
   } finally {generating=false;}
 });
 app.whenReady().then(() => {
+  if(!lock)return;
+  store=createStore(fs,path,core,randomUUID,path.join(app.getPath('userData'),'infinity-data'));
   protocol.handle('infinity-preview',request=>{const html=previews.get(request.url);return new Response(html??'Preview expired',{status:html===undefined?404:200,headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':previews.policy,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});});
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));
   session.defaultSession.setPermissionCheckHandler(()=>false);
-  session.defaultSession.webRequest.onBeforeRequest({urls:['<all_urls>']},(details,callback)=>{const blocked=/^(https?|wss?|ftp):/i.test(details.url);callback({cancel:blocked});});
+  session.defaultSession.webRequest.onBeforeRequest((details,callback)=>{const blocked=/^(https?|wss?|ftp):/i.test(details.url);callback({cancel:blocked});});
   openWindow();
   app.on('activate',()=>{ if(BrowserWindow.getAllWindows().length===0)openWindow(); });
 });

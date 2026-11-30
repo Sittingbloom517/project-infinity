@@ -3,3 +3,5 @@
 #content.plain{color:#d9e3f6}#toolOutput form{max-width:520px}#toolOutput form label{display:flex;justify-content:space-between;align-items:center;gap:12px}#toolOutput form input{width:60%}
 
 #content,#highlight{font-variant-ligatures:none;scrollbar-gutter:stable}#content{overflow:scroll}#highlight{overflow:scroll;scrollbar-color:transparent transparent}#highlight::-webkit-scrollbar-thumb{background:transparent}#tabs{max-height:140px;overflow:auto}#discardChanges{color:#ffb4ba}
+
+#content[readonly]{caret-color:transparent}body:not([data-ready=true]) #studios{opacity:.55}

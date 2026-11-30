@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+- Replace browser-only persistence with validated, serialized atomic disk writes and non-destructive legacy migration.
+- Debounce typing saves and prevent concurrent mutations; prevent multiple application instances from writing the same workspace.
+- Add actual Electron smoke test and filesystem regression tests.
+- Harden webview denial, renderer failure reporting and network request interception.
+
 ## 0.3.1
 - Fix startup crash by deferring scripts until dialogs and controls exist.
 - Fix stale file-tab closures overwriting newer edits; normalize persisted project data.
