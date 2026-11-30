@@ -37,3 +37,5 @@ The Previous workspace backup button exports the last valid snapshot, stored sep
 App, Web and Code Studio can run a project in a separate sandboxed window with a unique memory-only session. HTML, CSS and JavaScript files are served from the project, not the disk. Code Studio supports JavaScript modules; output appears in the studio console. Use Stop isolated project to close it. Network requests, native permissions, Node.js, external navigation and downloads are denied. Only text-based project assets are supported. This does not execute native Python, C++ or other host programs.
 
 AI Conversation Studio streams responses from Ollama and offers cancellation and temperature settings. The CPU debugger can run to a source-line breakpoint. Plugin manifests support version 2 with up to 20 reviewed actions, applied together or not saved if any fails. No native arbitrary plugin privileges are provided.
+
+Scene Editor can export a standalone playable 2D or 3D browser game ZIP. Extract it and open index.html; the game includes its own runtime, keyboard and touch controls, pause/restart and coin objectives. No external dependencies are required.

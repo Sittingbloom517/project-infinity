@@ -1,0 +1,20 @@
+'use strict';
+function exportedGame(config,three){
+ const d=infinityStudioModels.scene(config),M=infinityStudioModels,G=infinityGeometry,canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),hud=document.querySelector('#hud');
+ canvas.width=d.width;canvas.height=d.height;let state=M.gameStart(d),paused=false,prev=performance.now(),angle=.8;const keys=Object.create(null),map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down',' ':'jump'},total=d.objects.filter(o=>o.kind==='coin').length;
+ function reset(){state=M.gameStart(d);paused=false;prev=performance.now();for(const k of Object.keys(keys))keys[k]=false;}
+ document.querySelector('#restart').onclick=reset;document.querySelector('#pause').onclick=()=>paused=!paused;document.querySelector('#orbit').onclick=()=>angle+=.3;document.querySelector('#orbit').hidden=!three;
+ window.addEventListener('keydown',e=>{if(map[e.key]){keys[map[e.key]]=true;e.preventDefault();}});window.addEventListener('keyup',e=>{if(map[e.key])keys[map[e.key]]=false;});window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
+ for(const b of document.querySelectorAll('[data-key]')){const k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true;};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[k]=false;}
+ function draw(){ctx.fillStyle=d.background;ctx.fillRect(0,0,d.width,d.height);const objects=[...state.objects,state.player];if(three){const c=G.camera([d.width/2,d.height/2,0],angle,.65,Math.max(d.width,d.height)*1.25);for(const face of G.faces(objects,c,d.width,d.height)){ctx.beginPath();face.points.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.closePath();ctx.fillStyle=face.color;ctx.fill();ctx.fillStyle='rgba(0,0,0,'+(1-face.shade)+')';ctx.fill();ctx.strokeStyle='#111827';ctx.stroke();}}else for(const o of objects){ctx.fillStyle=o.color;ctx.fillRect(o.x,o.y,o.size,o.size);}hud.textContent=paused?'Paused':total&&state.score===total?'All coins collected!':'Coins: '+state.score+' / '+total;}
+ function loop(t){const dt=Math.max(0,Math.min(.05,(t-prev)/1000));prev=t;if(!paused&&(!total||state.score<total))state=three?G.tick3D(d,state,keys,dt):M.tick(d,state,keys,dt);draw();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+}
+function makeGameExport(scene,three,modelFactory,geometryFactory,runtime){
+ const d=modelFactory().scene(scene);
+ const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Infinity game</title><link rel="stylesheet" href="style.css"></head><body><main><h1>Infinity Game</h1><p id="hud" role="status">Ready</p><canvas aria-label="Game field"></canvas><div><button id="restart">Restart</button><button id="pause">Pause / resume</button><button id="orbit">Orbit camera</button></div><div class="controls"><button data-key="left">Left</button><button data-key="up">Up</button><button data-key="down">Down</button><button data-key="right">Right</button><button data-key="jump">Jump</button></div><p>Arrow keys / WASD. Space to jump in 3D mode.</p></main><script src="game.js"></script></body></html>';
+ const css='*{box-sizing:border-box}body{margin:0;background:#111827;color:white;font:16px system-ui}main{max-width:1000px;margin:auto;padding:20px;text-align:center}canvas{width:100%;height:auto;max-height:70vh;object-fit:contain;border:1px solid #536078}button{padding:12px;margin:5px;border:0;border-radius:6px;touch-action:none;cursor:pointer}.controls{display:flex;flex-wrap:wrap;justify-content:center}';
+ const js="'use strict';\nconst infinityStudioModels=("+modelFactory.toString()+")();\nconst infinityGeometry=("+geometryFactory.toString()+")();\n("+runtime.toString()+")("+JSON.stringify(d)+","+!!three+");\n";
+ return [{path:"index.html",text:html},{path:"style.css",text:css},{path:"game.js",text:js}];
+}
+function exportGame(scene,three){return makeGameExport(scene,three,studioModels,geometry,exportedGame);}
+if(typeof module!=='undefined')module.exports=makeGameExport;

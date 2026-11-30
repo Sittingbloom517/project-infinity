@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.6.0
+- Export independently playable 2D and 3D browser games with built-in runtime, touch controls and pause/restart.
 - Add cancellable streaming Ollama chat with incremental display, temperature setting, CPU source-line breakpoints and transactional multi-action declarative plugins.
 - Add isolated multi-file HTML/CSS/JavaScript execution and JavaScript module runner, console output and stop control, with dedicated in-memory sessions and network/permission isolation.
 
